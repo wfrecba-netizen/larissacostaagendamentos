@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/server";
 import BookingWizard from "@/components/BookingWizard";
 
-export const revalidate = 0;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const db = supabaseAdmin();
