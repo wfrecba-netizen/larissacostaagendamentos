@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -17,13 +18,13 @@ export default function AdminLoginPage() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password })
+      body: JSON.stringify({ username, password })
     });
 
     setLoading(false);
 
     if (!res.ok) {
-      setError("Senha incorreta.");
+      setError("Usuário ou senha incorretos.");
       return;
     }
 
@@ -35,8 +36,17 @@ export default function AdminLoginPage() {
     <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-md">
       <h1 className="mb-4 text-lg font-semibold text-neutral-800">Painel administrativo</h1>
       <input
-        type="password"
+        type="text"
         autoFocus
+        autoComplete="username"
+        value={username}
+        onChange={(e) => setUsername(e.target.value)}
+        placeholder="Usuário"
+        className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2"
+      />
+      <input
+        type="password"
+        autoComplete="current-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         placeholder="Senha"

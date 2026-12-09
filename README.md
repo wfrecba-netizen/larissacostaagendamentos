@@ -79,8 +79,7 @@ cp .env.example .env.local
 ```
 
 Abra `.env.local` e preencha os valores do Supabase (passo 1). Para
-`ADMIN_PASSWORD`, escolha a senha que sua prima vai usar para entrar no
-painel. Para `ADMIN_SESSION_SECRET`, gere um texto aleatório, por exemplo:
+`ADMIN_SESSION_SECRET`, gere um texto aleatório, por exemplo:
 
 ```bash
 openssl rand -hex 32
@@ -97,10 +96,27 @@ npm run dev
 ```
 
 Abra `http://localhost:3000` (agendamento) e `http://localhost:3000/admin`
-(painel, use a senha de `ADMIN_PASSWORD`). Nessa fase, sem configurar o
-WhatsApp/Mercado Pago, o agendamento funciona normalmente — só não envia
-mensagem nem gera QR code de PIX (fica registrado nos logs do terminal que
-"pularia o envio", o que é esperado).
+(painel — veja "Usuários do painel" abaixo para o login). Nessa fase, sem
+configurar o WhatsApp/Mercado Pago, o agendamento funciona normalmente — só
+não envia mensagem nem gera QR code de PIX (fica registrado nos logs do
+terminal que "pularia o envio", o que é esperado).
+
+## Usuários do painel
+
+Diferente da versão anterior (uma senha só), agora cada pessoa tem seu
+próprio usuário e senha, guardados com hash (PBKDF2) na tabela
+`admin_users` — nunca em texto puro. Para criar ou trocar a senha de um
+usuário, me peça (eu gero o hash e aplico no banco), ou rode você mesmo
+este SQL no SQL Editor do Supabase, substituindo os valores:
+
+```sql
+-- gere salt/hash equivalentes rodando as funções hashPassword/randomSaltHex
+-- de lib/auth.ts em qualquer console JS (ex: devtools do navegador)
+insert into admin_users (username, password_hash, password_salt) values
+  ('novo_usuario', '<hash_gerado>', '<salt_gerado>')
+on conflict (username) do update
+  set password_hash = excluded.password_hash, password_salt = excluded.password_salt;
+```
 
 ## Passo 4 — Publicar no Vercel (fica online de graça)
 

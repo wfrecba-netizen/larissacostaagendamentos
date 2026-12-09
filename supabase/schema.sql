@@ -144,7 +144,8 @@ create policy "blocked_dates_public_read" on blocked_dates for select using (tru
 
 -- Alguns serviços de exemplo (pode editar/apagar pelo painel admin depois)
 insert into services (name, description, duration_minutes, price_cents, position) values
-  ('Design de sobrancelhas com henna', 'Modelagem + henna', 45, 7000, 1),
-  ('Design de sobrancelhas', 'Modelagem na pinça/cera', 30, 4000, 2),
-  ('Lash lifting', 'Alongamento e curvatura natural dos cílios', 60, 12000, 3)
+  ('Design de sobrancelhas com henna', 'Modelagem + henna', 45, 4500, 1),
+  ('Design de sobrancelhas', 'Modelagem na pinça/cera', 30, 3500, 2),
+  ('Lash lifting', 'Alongamento e curvatura natural dos cílios', 60, 12000, 3),
+  ('Micropigmentação', 'Micropigmentação de sobrancelhas', 90, 50000, 4)
 on conflict do nothing;

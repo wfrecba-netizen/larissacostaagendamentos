@@ -4,17 +4,29 @@
 
 export const ADMIN_COOKIE_NAME = "studio_admin_session";
 
-/**
- * Autenticação simples de admin: uma única senha (ADMIN_PASSWORD, no .env).
- * Em vez de guardar a senha no cookie, guardamos um token assinado
- * (HMAC) derivado dela + um segredo, então o cookie nunca expõe a senha.
- */
+const PBKDF2_ITERATIONS = 100_000;
+const HASH_BYTES = 32;
+
 function getSecret() {
   const secret = process.env.ADMIN_SESSION_SECRET;
   if (!secret) {
     throw new Error("ADMIN_SESSION_SECRET não configurado no .env");
   }
   return secret;
+}
+
+function bytesToHex(bytes: Uint8Array) {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function hexToBytes(hex: string) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
 }
 
 async function hmacHex(secret: string, message: string) {
@@ -25,34 +37,63 @@ async function hmacHex(secret: string, message: string) {
     false,
     ["sign"]
   );
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(message)
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return bytesToHex(new Uint8Array(signature));
+}
+
+/**
+ * Deriva um hash de senha com PBKDF2 (SHA-256, 100k iterações). Usado
+ * tanto para conferir login quanto para gerar o hash de um usuário novo.
+ */
+export async function hashPassword(password: string, saltHex: string) {
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
   );
-  return Array.from(new Uint8Array(signature))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    keyMaterial,
+    HASH_BYTES * 8
+  );
+  return bytesToHex(new Uint8Array(bits));
 }
 
-export async function createAdminToken(password: string) {
-  return hmacHex(getSecret(), password);
+export function randomSaltHex(byteLength = 16) {
+  return bytesToHex(crypto.getRandomValues(new Uint8Array(byteLength)));
 }
 
-export function isValidAdminPassword(password: string) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) {
-    throw new Error("ADMIN_PASSWORD não configurado no .env");
-  }
-  return constantTimeEqual(password, expected);
+export async function verifyPassword(password: string, saltHex: string, expectedHashHex: string) {
+  const computed = await hashPassword(password, saltHex);
+  return constantTimeEqual(computed, expectedHashHex);
+}
+
+/**
+ * Sessão assinada: "username.assinatura". A assinatura garante que o
+ * cookie não pode ser forjado sem conhecer o ADMIN_SESSION_SECRET —
+ * a validação não precisa consultar o banco a cada requisição.
+ */
+export async function createSessionToken(username: string) {
+  const signature = await hmacHex(getSecret(), username);
+  return `${username}.${signature}`;
+}
+
+export async function parseSessionToken(token: string | undefined | null): Promise<string | null> {
+  if (!token) return null;
+  const separatorIndex = token.lastIndexOf(".");
+  if (separatorIndex === -1) return null;
+
+  const username = token.slice(0, separatorIndex);
+  const signature = token.slice(separatorIndex + 1);
+  const expectedSignature = await hmacHex(getSecret(), username);
+
+  return constantTimeEqual(signature, expectedSignature) ? username : null;
 }
 
 export async function isValidAdminToken(token: string | undefined | null) {
-  if (!token) return false;
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
-  const expectedToken = await createAdminToken(expected);
-  return constantTimeEqual(token, expectedToken);
+  return (await parseSessionToken(token)) !== null;
 }
 
 function constantTimeEqual(a: string, b: string) {
