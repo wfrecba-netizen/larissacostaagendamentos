@@ -11,12 +11,24 @@ Supabase (banco de dados) e a cota gratuita da API oficial do WhatsApp. A
 única cobrança real é uma taxa por transação do PIX (padrão de mercado,
 cobrada só quando entra dinheiro — não é mensalidade).
 
+> ⚠️ **Atenção:** o plano gratuito do Supabase pausa o banco de dados
+> automaticamente depois de ~1 semana sem nenhum acesso. Quando isso
+> acontece, o site mostra erro até alguém entrar em
+> [supabase.com/dashboard](https://supabase.com/dashboard), abrir o projeto
+> e clicar em **Resume project** (leva 1-2 minutos). Se o studio tiver
+> agendamentos todo dia isso praticamente nunca acontece; se ficar muito
+> tempo parado, vale checar de vez em quando.
+
 ## O que já está pronto
 
-- Página pública de agendamento (serviço → dia → horário → dados → confirmação)
+- Página pública de agendamento (serviço → adicional opcional → dia/horário → dados → confirmação)
+- A cliente informa o horário que quer; o site confirma ou sugere os
+  horários livres mais próximos — a agenda do dia nunca fica exposta
+- Adicionais opcionais (ex: epilação de buço) oferecidos logo após o
+  serviço principal, somando preço e tempo ao agendamento
 - Painel admin (`/admin`) protegido por senha, para:
   - ver e confirmar/cancelar agendamentos
-  - cadastrar/editar/desativar serviços e preços
+  - cadastrar/editar/desativar serviços, adicionais e preços
   - editar horário de funcionamento por dia da semana
   - bloquear dias específicos (férias, folga, feriado)
   - editar nome do negócio, % do sinal, WhatsApp da profissional etc.
