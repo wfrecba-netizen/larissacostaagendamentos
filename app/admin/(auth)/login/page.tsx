@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-md">
-      <h1 className="mb-4 text-lg font-semibold text-brand-800">Painel administrativo</h1>
+      <h1 className="mb-4 text-lg font-semibold text-neutral-800">Painel administrativo</h1>
       <input
         type="password"
         autoFocus
@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
       <button
         type="submit"
         disabled={loading}
-        className="mt-4 w-full rounded-lg bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+        className="mt-4 w-full rounded-lg bg-gold-600 py-2 font-medium text-white hover:bg-gold-700 disabled:opacity-60"
       >
         {loading ? "Entrando..." : "Entrar"}
       </button>

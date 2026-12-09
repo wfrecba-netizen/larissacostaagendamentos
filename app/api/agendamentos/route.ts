@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { getAvailableSlots } from "@/lib/availability";
+import { checkDesiredTimeOrSuggest } from "@/lib/availability";
 import { sendWhatsAppTemplate, formatBRL, formatDateBR } from "@/lib/whatsapp";
 import { createPixPayment } from "@/lib/mercadopago";
 import { ADMIN_COOKIE_NAME, isValidAdminToken } from "@/lib/auth";
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Corpo da requisição inválido" }, { status: 400 });
   }
 
-  const { serviceId, clientName, clientPhone, date, startTime } = body as Record<string, string>;
+  const { serviceId, addonId, clientName, clientPhone, date, startTime } = body as Record<string, string>;
 
   if (!serviceId || !clientName?.trim() || !clientPhone?.trim() || !date || !startTime) {
     return NextResponse.json({ error: "Preencha todos os campos." }, { status: 400 });
@@ -53,20 +53,41 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Serviço não encontrado." }, { status: 404 });
   }
 
+  let addon: { id: string; name: string; duration_minutes: number; price_cents: number } | null = null;
+  if (addonId) {
+    const { data: addonRow, error: addonError } = await db
+      .from("addons")
+      .select("*")
+      .eq("id", addonId)
+      .eq("active", true)
+      .single();
+
+    if (addonError || !addonRow) {
+      return NextResponse.json({ error: "Adicional não encontrado." }, { status: 404 });
+    }
+    addon = addonRow;
+  }
+
+  const totalDuration = service.duration_minutes + (addon?.duration_minutes ?? 0);
+
   // Revalida que o horário ainda está livre (evita condição de corrida
   // entre duas pessoas agendando ao mesmo tempo).
-  const freeSlots = await getAvailableSlots(date, service.duration_minutes);
-  if (!freeSlots.includes(startTime)) {
+  const availability = await checkDesiredTimeOrSuggest(date, totalDuration, startTime);
+  if (!availability.available) {
     return NextResponse.json(
-      { error: "Esse horário não está mais disponível. Escolha outro." },
+      {
+        error: "Esse horário não está mais disponível. Escolha outro.",
+        suggestions: availability.suggestions
+      },
       { status: 409 }
     );
   }
 
   const { data: settings } = await db.from("settings").select("*").eq("id", 1).single();
   const depositPercent = settings?.deposit_percent ?? 50;
-  const depositAmountCents = Math.round((service.price_cents * depositPercent) / 100);
-  const endTime = addMinutes(startTime, service.duration_minutes);
+  const totalPriceCents = service.price_cents + (addon?.price_cents ?? 0);
+  const depositAmountCents = Math.round((totalPriceCents * depositPercent) / 100);
+  const endTime = addMinutes(startTime, totalDuration);
 
   const { data: appointment, error: insertError } = await db
     .from("appointments")
@@ -74,6 +95,9 @@ export async function POST(request: NextRequest) {
       service_id: service.id,
       service_name_snapshot: service.name,
       service_price_cents_snapshot: service.price_cents,
+      addon_id: addon?.id ?? null,
+      addon_name_snapshot: addon?.name ?? null,
+      addon_price_cents: addon?.price_cents ?? 0,
       client_name: clientName.trim(),
       client_phone: normalizedPhone,
       date,
@@ -95,10 +119,12 @@ export async function POST(request: NextRequest) {
 
   let pix: { qrCode?: string; qrCodeBase64?: string } = {};
 
+  const serviceLabel = addon ? `${service.name} + ${addon.name}` : service.name;
+
   if (depositAmountCents > 0) {
     const pixResult = await createPixPayment({
       amountCents: depositAmountCents,
-      description: `Sinal - ${service.name}`,
+      description: `Sinal - ${serviceLabel}`,
       appointmentId: appointment.id,
       payerName: clientName.trim()
     });
@@ -120,7 +146,7 @@ export async function POST(request: NextRequest) {
   // Meta Business Manager — ver README.md).
   await sendWhatsAppTemplate(normalizedPhone, "whatsapp_confirmacao_cliente", [
     clientName.trim(),
-    service.name,
+    serviceLabel,
     dateBR,
     startTime,
     depositText
@@ -130,7 +156,7 @@ export async function POST(request: NextRequest) {
   if (settings?.owner_whatsapp_number) {
     await sendWhatsAppTemplate(settings.owner_whatsapp_number, "whatsapp_novo_agendamento_dona", [
       clientName.trim(),
-      service.name,
+      serviceLabel,
       dateBR,
       startTime
     ]).catch(() => null);

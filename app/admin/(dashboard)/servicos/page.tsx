@@ -78,7 +78,7 @@ export default function ServicosPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold text-brand-800">Serviços</h1>
+      <h1 className="mb-4 text-xl font-semibold text-neutral-800">Serviços</h1>
 
       {loading && <p className="text-sm text-gray-500">Carregando...</p>}
 
@@ -114,7 +114,7 @@ export default function ServicosPage() {
         ))}
       </div>
 
-      <h2 className="mb-2 mt-8 text-lg font-medium text-brand-800">Novo serviço</h2>
+      <h2 className="mb-2 mt-8 text-lg font-medium text-neutral-800">Novo serviço</h2>
       <form onSubmit={createService} className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
         <div>
           <label className="mb-1 block text-sm text-gray-600">Nome</label>
@@ -160,7 +160,7 @@ export default function ServicosPage() {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="rounded-lg bg-gold-600 px-4 py-2 font-medium text-white hover:bg-gold-700 disabled:opacity-60"
         >
           {saving ? "Salvando..." : "Adicionar serviço"}
         </button>

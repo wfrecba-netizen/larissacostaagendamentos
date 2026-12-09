@@ -74,7 +74,7 @@ export default function HorariosPage() {
   return (
     <div className="space-y-8">
       <section>
-        <h1 className="mb-3 text-xl font-semibold text-brand-800">Horário de funcionamento</h1>
+        <h1 className="mb-3 text-xl font-semibold text-neutral-800">Horário de funcionamento</h1>
         <div className="space-y-2">
           {hours.map((hour) => (
             <div key={hour.weekday} className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3">
@@ -106,7 +106,7 @@ export default function HorariosPage() {
               )}
               <button
                 onClick={() => saveHour(hour)}
-                className="ml-auto rounded-lg bg-brand-600 px-3 py-1.5 text-sm text-white hover:bg-brand-700"
+                className="ml-auto rounded-lg bg-gold-600 px-3 py-1.5 text-sm text-white hover:bg-gold-700"
               >
                 Salvar
               </button>
@@ -116,7 +116,7 @@ export default function HorariosPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-medium text-brand-800">Dias bloqueados (folgas, feriados, férias)</h2>
+        <h2 className="mb-3 text-lg font-medium text-neutral-800">Dias bloqueados (folgas, feriados, férias)</h2>
         <div className="space-y-2">
           {blocked.length === 0 && <p className="text-sm text-gray-500">Nenhum dia bloqueado.</p>}
           {blocked.map((b) => (
@@ -155,7 +155,7 @@ export default function HorariosPage() {
               className="w-full rounded-lg border border-gray-300 px-3 py-2"
             />
           </div>
-          <button type="submit" className="rounded-lg bg-brand-600 px-4 py-2 font-medium text-white hover:bg-brand-700">
+          <button type="submit" className="rounded-lg bg-gold-600 px-4 py-2 font-medium text-white hover:bg-gold-700">
             Bloquear dia
           </button>
         </form>

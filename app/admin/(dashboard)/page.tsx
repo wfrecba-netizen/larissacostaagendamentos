@@ -6,6 +6,8 @@ type Appointment = {
   id: string;
   service_name_snapshot: string;
   service_price_cents_snapshot: number;
+  addon_name_snapshot: string | null;
+  addon_price_cents: number;
   client_name: string;
   client_phone: string;
   date: string;
@@ -69,41 +71,43 @@ export default function AdminDashboardPage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-brand-800">Agendamentos</h1>
-        <label className="flex items-center gap-2 text-sm text-gray-600">
+        <h1 className="text-xl font-semibold text-neutral-800">Agendamentos</h1>
+        <label className="flex items-center gap-2 text-sm text-neutral-600">
           <input type="checkbox" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
           incluir datas passadas
         </label>
       </div>
 
-      {loading && <p className="text-sm text-gray-500">Carregando...</p>}
+      {loading && <p className="text-sm text-neutral-500">Carregando...</p>}
       {!loading && appointments.length === 0 && (
-        <p className="text-sm text-gray-500">Nenhum agendamento encontrado.</p>
+        <p className="text-sm text-neutral-500">Nenhum agendamento encontrado.</p>
       )}
 
       <div className="space-y-3">
         {appointments.map((a) => (
-          <div key={a.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div key={a.id} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-medium text-gray-900">
+                <p className="font-medium text-neutral-900">
                   {new Date(`${a.date}T00:00:00`).toLocaleDateString("pt-BR")} às {a.start_time.slice(0, 5)}
                 </p>
-                <p className="text-sm text-gray-600">
-                  {a.service_name_snapshot} · {formatBRL(a.service_price_cents_snapshot)}
+                <p className="text-sm text-neutral-600">
+                  {a.service_name_snapshot}
+                  {a.addon_name_snapshot && ` + ${a.addon_name_snapshot}`} ·{" "}
+                  {formatBRL(a.service_price_cents_snapshot + a.addon_price_cents)}
                 </p>
-                <p className="mt-1 text-sm text-gray-800">
+                <p className="mt-1 text-sm text-neutral-800">
                   {a.client_name} ·{" "}
                   <a
                     href={`https://wa.me/${a.client_phone}`}
                     target="_blank"
-                    className="text-brand-600 underline"
+                    className="text-gold-600 underline"
                   >
                     {a.client_phone}
                   </a>
                 </p>
                 {a.deposit_amount_cents > 0 && (
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-neutral-500">
                     Sinal: {formatBRL(a.deposit_amount_cents)} ({a.deposit_status})
                   </p>
                 )}

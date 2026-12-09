@@ -4,17 +4,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: "#fdf5f3",
-          100: "#fbe8e3",
-          200: "#f6cdc3",
-          300: "#eea793",
-          400: "#e27a5e",
-          500: "#cf5a3c",
-          600: "#b5452c",
-          700: "#943826",
-          800: "#783023",
-          900: "#642c21"
+        // Dourado: cor de destaque (botões, links, seleção).
+        gold: {
+          50: "#fbf8f0",
+          100: "#f5edd7",
+          200: "#e9d7a8",
+          300: "#dcc078",
+          400: "#cca84f",
+          500: "#b8903a",
+          600: "#9a742e",
+          700: "#7a5a24",
+          800: "#5f461d",
+          900: "#4d3818"
         }
       }
     }

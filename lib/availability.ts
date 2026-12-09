@@ -113,3 +113,71 @@ export async function getAvailableSlots(date: string, durationMinutes: number) {
 
   return slots;
 }
+
+/**
+ * Verifica se o horário exato que a cliente pediu está livre. Se não
+ * estiver, devolve os horários livres mais próximos daquele pedido
+ * (em vez de expor a agenda inteira do dia).
+ */
+export async function checkDesiredTimeOrSuggest(
+  date: string,
+  durationMinutes: number,
+  desiredTime: string,
+  suggestionCount = 3
+) {
+  const db = supabaseAdmin();
+
+  const [{ data: settings }, { data: blocked }] = await Promise.all([
+    db.from("settings").select("*").eq("id", 1).single(),
+    db.from("blocked_dates").select("date").eq("date", date).maybeSingle()
+  ]);
+
+  if (blocked) {
+    return { available: false as const, suggestions: [] as string[] };
+  }
+
+  const weekday = new Date(`${date}T00:00:00`).getDay();
+  const { data: hours } = await db.from("business_hours").select("*").eq("weekday", weekday).single();
+
+  if (!hours || hours.is_closed) {
+    return { available: false as const, suggestions: [] as string[] };
+  }
+
+  const openTime = hours.start_time.slice(0, 5);
+  const closeTime = hours.end_time.slice(0, 5);
+
+  const { data: existingAppointments } = await db
+    .from("appointments")
+    .select("start_time, end_time")
+    .eq("date", date)
+    .neq("status", "cancelled");
+
+  const busy: TimeRange[] = (existingAppointments ?? []).map((a) => ({
+    start: a.start_time.slice(0, 5),
+    end: a.end_time.slice(0, 5)
+  }));
+
+  const minHoursBefore = settings?.min_hours_before_booking ?? 2;
+  const now = nowInTimezone(settings?.timezone ?? "America/Sao_Paulo");
+  const isToday = date === now.date;
+  const earliestAllowedMinutes = isToday ? now.minutesSinceMidnight + minHoursBefore * 60 : -Infinity;
+
+  const desiredRange: TimeRange = { start: desiredTime, end: addMinutes(desiredTime, durationMinutes) };
+  const fitsBusinessHours =
+    toMinutes(desiredTime) >= toMinutes(openTime) && toMinutes(desiredRange.end) <= toMinutes(closeTime);
+  const isTooSoon = toMinutes(desiredTime) < earliestAllowedMinutes;
+  const isBusy = busy.some((b) => overlaps(desiredRange, b));
+
+  if (fitsBusinessHours && !isTooSoon && !isBusy) {
+    return { available: true as const, slot: desiredTime };
+  }
+
+  const allSlots = await getAvailableSlots(date, durationMinutes);
+  const desiredMinutes = toMinutes(desiredTime);
+  const suggestions = [...allSlots]
+    .sort((a, b) => Math.abs(toMinutes(a) - desiredMinutes) - Math.abs(toMinutes(b) - desiredMinutes))
+    .slice(0, suggestionCount)
+    .sort((a, b) => toMinutes(a) - toMinutes(b));
+
+  return { available: false as const, suggestions };
+}

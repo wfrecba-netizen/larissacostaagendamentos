@@ -40,7 +40,7 @@ export default function ConfiguracoesPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold text-brand-800">Configurações</h1>
+      <h1 className="mb-4 text-xl font-semibold text-neutral-800">Configurações</h1>
       <form onSubmit={save} className="max-w-md space-y-4 rounded-xl border border-gray-200 bg-white p-4">
         <Field label="Nome do negócio">
           <input
@@ -111,7 +111,7 @@ export default function ConfiguracoesPage() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full rounded-lg bg-brand-600 py-2 font-medium text-white hover:bg-brand-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-gold-600 py-2 font-medium text-white hover:bg-gold-700 disabled:opacity-60"
         >
           {saving ? "Salvando..." : "Salvar configurações"}
         </button>
