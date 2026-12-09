@@ -168,20 +168,8 @@ export async function checkDesiredTimeOrSuggest(
   const isTooSoon = toMinutes(desiredTime) < earliestAllowedMinutes;
   const isBusy = busy.some((b) => overlaps(desiredRange, b));
 
-  const debug = {
-    date,
-    desiredTime,
-    desiredRange,
-    busy,
-    fitsBusinessHours,
-    isTooSoon,
-    isBusy,
-    earliestAllowedMinutes,
-    nowDate: now.date
-  };
-
   if (fitsBusinessHours && !isTooSoon && !isBusy) {
-    return { available: true as const, slot: desiredTime, debug };
+    return { available: true as const, slot: desiredTime };
   }
 
   const allSlots = await getAvailableSlots(date, durationMinutes);
@@ -191,17 +179,5 @@ export async function checkDesiredTimeOrSuggest(
     .slice(0, suggestionCount)
     .sort((a, b) => toMinutes(a) - toMinutes(b));
 
-  return { available: false as const, suggestions, debug };
-}
-
-// TEMPORÁRIO: só para depurar o bug de disponibilidade em produção.
-// Remover depois.
-export async function debugInfo(date: string) {
-  const db = supabaseAdmin();
-  const { data: existingAppointments, error } = await db
-    .from("appointments")
-    .select("start_time, end_time, status")
-    .eq("date", date)
-    .neq("status", "cancelled");
-  return { date, existingAppointments, error };
+  return { available: false as const, suggestions };
 }

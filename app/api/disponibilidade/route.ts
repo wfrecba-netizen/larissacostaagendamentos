@@ -25,13 +25,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const result = await checkDesiredTimeOrSuggest(date, duration, desired);
-    if (request.nextUrl.searchParams.get("debug") === "1") {
-      const { debugInfo } = await import("@/lib/availability");
-      return NextResponse.json({ ...result, debug: await debugInfo(date) });
-    }
     return NextResponse.json(result);
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: "Erro ao verificar disponibilidade", detail: String(err) }, { status: 500 });
+    return NextResponse.json({ error: "Erro ao verificar disponibilidade" }, { status: 500 });
   }
 }
