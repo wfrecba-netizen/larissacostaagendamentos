@@ -181,3 +181,15 @@ export async function checkDesiredTimeOrSuggest(
 
   return { available: false as const, suggestions };
 }
+
+// TEMPORÁRIO: só para depurar o bug de disponibilidade em produção.
+// Remover depois.
+export async function debugInfo(date: string) {
+  const db = supabaseAdmin();
+  const { data: existingAppointments, error } = await db
+    .from("appointments")
+    .select("start_time, end_time, status")
+    .eq("date", date)
+    .neq("status", "cancelled");
+  return { date, existingAppointments, error };
+}

@@ -22,8 +22,18 @@ function formatBRL(cents: number) {
   return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+// Usa os componentes de data locais do navegador (ano/mês/dia), nunca
+// toISOString() — que converte para UTC e pode "pular" para o dia
+// seguinte dependendo da hora, desalinhando com o rótulo exibido.
+function toLocalISODate(d: Date) {
+  const year = d.getFullYear();
+  const month = (d.getMonth() + 1).toString().padStart(2, "0");
+  const day = d.getDate().toString().padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 function todayISO() {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalISODate(new Date());
 }
 
 function nextDays(count: number) {
@@ -32,7 +42,7 @@ function nextDays(count: number) {
   for (let i = 0; i < count; i++) {
     const d = new Date(base);
     d.setDate(base.getDate() + i);
-    const iso = d.toISOString().slice(0, 10);
+    const iso = toLocalISODate(d);
     const label = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" });
     days.push({ iso, label });
   }
