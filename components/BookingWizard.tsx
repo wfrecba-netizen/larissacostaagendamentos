@@ -185,7 +185,6 @@ export default function BookingWizard() {
     <div className="mx-auto max-w-xl px-4 py-10">
       <header className="mb-8 flex flex-col items-center text-center">
         <Logo />
-        <p className="mt-3 text-sm text-neutral-500">Agende seu horário em poucos passos</p>
       </header>
 
       <StepIndicator step={step} hasAddonStep={addons.length > 0} />
