@@ -11,13 +11,14 @@ Supabase (banco de dados) e a cota gratuita da API oficial do WhatsApp. A
 única cobrança real é uma taxa por transação do PIX (padrão de mercado,
 cobrada só quando entra dinheiro — não é mensalidade).
 
-> ⚠️ **Atenção:** o plano gratuito do Supabase pausa o banco de dados
-> automaticamente depois de ~1 semana sem nenhum acesso. Quando isso
-> acontece, o site mostra erro até alguém entrar em
+> ℹ️ O plano gratuito do Supabase pausa o banco automaticamente depois de
+> ~1 semana sem nenhum acesso. Para isso nunca acontecer, o projeto tem um
+> **cron job no Vercel** (`vercel.json` + `/api/cron/keepalive`) que acessa
+> o banco sozinho, 1x por dia, pra sempre — não precisa de ninguém checando
+> manualmente. Se algum dia o banco pausar mesmo assim (ex: projeto do
+> Vercel ficou fora do ar por muito tempo), é só entrar em
 > [supabase.com/dashboard](https://supabase.com/dashboard), abrir o projeto
-> e clicar em **Resume project** (leva 1-2 minutos). Se o studio tiver
-> agendamentos todo dia isso praticamente nunca acontece; se ficar muito
-> tempo parado, vale checar de vez em quando.
+> e clicar em **Resume project** (leva 1-2 minutos).
 
 ## O que já está pronto
 
