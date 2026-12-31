@@ -17,6 +17,11 @@ module.exports = {
           800: "#5f461d",
           900: "#4d3818"
         }
+      },
+      fontFamily: {
+        playfair: ["var(--font-playfair)", "serif"],
+        pinyon: ["var(--font-pinyon)", "cursive"],
+        cormorant: ["var(--font-cormorant)", "serif"]
       }
     }
   },

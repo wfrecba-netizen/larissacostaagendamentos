@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Logo from "@/components/Logo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -34,7 +35,12 @@ export default function AdminLoginPage() {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-md">
-      <h1 className="mb-4 text-lg font-semibold text-neutral-800">Painel administrativo</h1>
+      <div className="mb-6 flex justify-center">
+        <Logo size="sm" />
+      </div>
+      <h1 className="mb-4 text-center text-sm font-medium uppercase tracking-wide text-neutral-500">
+        Painel administrativo
+      </h1>
       <input
         type="text"
         autoFocus

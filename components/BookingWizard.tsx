@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Logo from "@/components/Logo";
 
 type Service = {
   id: string;
@@ -51,7 +52,7 @@ function nextDays(count: number) {
 
 type Step = "servico" | "adicional" | "horario" | "dados" | "confirmado";
 
-export default function BookingWizard({ businessName }: { businessName: string }) {
+export default function BookingWizard() {
   const [step, setStep] = useState<Step>("servico");
 
   const [services, setServices] = useState<Service[]>([]);
@@ -182,9 +183,9 @@ export default function BookingWizard({ businessName }: { businessName: string }
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <header className="mb-8 text-center">
-        <h1 className="text-2xl font-semibold text-neutral-800">{businessName}</h1>
-        <p className="mt-1 text-sm text-neutral-500">Agende seu horário em poucos passos</p>
+      <header className="mb-8 flex flex-col items-center text-center">
+        <Logo />
+        <p className="mt-3 text-sm text-neutral-500">Agende seu horário em poucos passos</p>
       </header>
 
       <StepIndicator step={step} hasAddonStep={addons.length > 0} />
