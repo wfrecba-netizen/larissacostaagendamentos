@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-md">
       <div className="mb-6 flex justify-center">
-        <Logo size="sm" />
+        <Logo variant="nome" className="h-auto w-44" />
       </div>
       <h1 className="mb-4 text-center text-sm font-medium uppercase tracking-wide text-neutral-500">
         Painel administrativo

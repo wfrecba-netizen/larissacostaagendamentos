@@ -184,7 +184,11 @@ export default function BookingWizard() {
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
       <header className="mb-8 flex flex-col items-center text-center">
-        <Logo />
+        {step === "servico" ? (
+          <Logo variant="completa" className="h-auto w-72 sm:w-80" />
+        ) : (
+          <Logo variant="nome" className="h-auto w-40" />
+        )}
       </header>
 
       <StepIndicator step={step} hasAddonStep={addons.length > 0} />
